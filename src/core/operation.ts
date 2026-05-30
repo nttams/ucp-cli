@@ -11,6 +11,7 @@
 import { randomUUID } from 'node:crypto'
 import type { AnySchema, ErrorObject } from 'ajv'
 import Ajv from 'ajv'
+import Ajv2020 from 'ajv/dist/2020'
 import addFormats from 'ajv-formats'
 
 import { ErrorCodes, UcpError } from '../lib/errors.js'
@@ -381,7 +382,12 @@ function validateOperationInput(opts: {
   schema: unknown
   args: Record<string, unknown>
 }): void {
-  const ajv = new Ajv({ allErrors: true, strict: false })
+  const AjvCtor =
+    isPlainObject(opts.schema) &&
+    opts.schema['$schema'] === 'https://json-schema.org/draft/2020-12/schema'
+      ? Ajv2020
+      : Ajv
+  const ajv = new AjvCtor({ allErrors: true, strict: false })
   addFormats(ajv)
 
   // TODO(upstream-fix): drop this patcher call once catalog.shopify.com
